@@ -1,482 +1,548 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Copy, Command, Sparkles, Check } from 'lucide-react';
-
-const SpaceRemoverTool = () => {
-  const [originalText, setOriginalText] = useState('');
-  const [processedText, setProcessedText] = useState('');
-  const [showSuccess, setShowSuccess] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const textAreaRef = useRef(null);
-
-  const removeAllSpaces = (text) => {
-    return text.replace(/\s/g, '');
-  };
-
-  const processAndCopy = async (text) => {
-    if (!text.trim()) return;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Remover - Premium Tool</title>
     
-    setIsProcessing(true);
-    setOriginalText(text);
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     
-    setTimeout(async () => {
-      const processed = removeAllSpaces(text);
-      setProcessedText(processed);
-      
-      try {
-        await navigator.clipboard.writeText(processed);
-        setShowSuccess(true);
-        setTimeout(() => setShowSuccess(false), 2000);
-      } catch (err) {
-        console.log('Clipboard access failed, but text is processed');
-      }
-      
-      setIsProcessing(false);
-    }, 150);
-  };
-
-  const handleTextAreaPaste = (e) => {
-    setTimeout(() => {
-      const text = e.target.value;
-      if (text !== originalText) {
-        processAndCopy(text);
-      }
-    }, 50);
-  };
-
-  const handleTextAreaChange = (e) => {
-    const text = e.target.value;
-    setOriginalText(text);
-    if (text.trim()) {
-      processAndCopy(text);
-    } else {
-      setProcessedText('');
-    }
-  };
-
-  useEffect(() => {
-    const handleGlobalPaste = async (e) => {
-      if (document.activeElement !== textAreaRef.current) {
-        try {
-          const text = await navigator.clipboard.readText();
-          if (text && text !== originalText) {
-            processAndCopy(text);
-          }
-        } catch (err) {
-          // Clipboard access failed
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/feather-icons/4.29.0/feather.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/feather-icons/4.29.0/feather.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-      }
-    };
 
-    const handleKeyDown = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'v') {
-        setTimeout(() => handleGlobalPaste(e), 50);
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [originalText]);
-
-  const copyToClipboard = async () => {
-    if (processedText) {
-      try {
-        await navigator.clipboard.writeText(processedText);
-        setShowSuccess(true);
-        setTimeout(() => setShowSuccess(false), 2000);
-      } catch (err) {
-        console.log('Clipboard copy failed');
-      }
-    }
-  };
-
-  const styles = {
-    container: {
-      minHeight: '100vh',
-      background: 'linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '24px',
-      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
-    },
-    main: {
-      width: '100%',
-      maxWidth: '1000px'
-    },
-    header: {
-      textAlign: 'center',
-      marginBottom: '48px'
-    },
-    titleContainer: {
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: '16px',
-      marginBottom: '24px'
-    },
-    iconBox: {
-      padding: '12px',
-      borderRadius: '12px',
-      background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(147, 51, 234, 0.15))',
-      backdropFilter: 'blur(10px)',
-      border: '1px solid rgba(255, 255, 255, 0.1)',
-      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)'
-    },
-    title: {
-      fontSize: '36px',
-      fontWeight: '600',
-      color: '#ffffff',
-      margin: 0,
-      letterSpacing: '-0.02em'
-    },
-    subtitle: {
-      color: '#9ca3af',
-      fontSize: '18px',
-      maxWidth: '600px',
-      margin: '0 auto',
-      lineHeight: '1.6'
-    },
-    keyboardShortcut: {
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: '4px',
-      margin: '0 4px',
-      padding: '2px 8px',
-      borderRadius: '6px',
-      background: 'rgba(55, 65, 81, 0.5)',
-      color: '#d1d5db',
-      fontSize: '14px',
-      fontFamily: 'SF Mono, Monaco, Consolas, monospace'
-    },
-    grid: {
-      display: 'grid',
-      gridTemplateColumns: '1fr 1fr',
-      gap: '32px',
-      '@media (max-width: 768px)': {
-        gridTemplateColumns: '1fr'
-      }
-    },
-    section: {
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '16px'
-    },
-    sectionHeader: {
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      marginBottom: '12px'
-    },
-    sectionTitle: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: '8px'
-    },
-    statusDot: {
-      width: '8px',
-      height: '8px',
-      borderRadius: '50%'
-    },
-    redDot: {
-      backgroundColor: '#ef4444'
-    },
-    greenDot: {
-      backgroundColor: '#10b981'
-    },
-    sectionLabel: {
-      color: '#d1d5db',
-      fontWeight: '500',
-      margin: 0
-    },
-    textAreaContainer: {
-      position: 'relative'
-    },
-    textArea: {
-      width: '100%',
-      height: '200px',
-      padding: '16px',
-      background: 'rgba(55, 65, 81, 0.4)',
-      backdropFilter: 'blur(10px)',
-      border: '1px solid rgba(75, 85, 99, 0.5)',
-      borderRadius: '12px',
-      color: '#ffffff',
-      fontSize: '14px',
-      fontFamily: 'SF Mono, Monaco, Consolas, monospace',
-      lineHeight: '1.5',
-      resize: 'none',
-      outline: 'none',
-      transition: 'all 0.2s ease',
-      boxSizing: 'border-box'
-    },
-    textAreaFocus: {
-      borderColor: 'rgba(59, 130, 246, 0.5)',
-      boxShadow: '0 0 0 3px rgba(59, 130, 246, 0.1)'
-    },
-    outputArea: {
-      width: '100%',
-      height: '200px',
-      padding: '16px',
-      background: 'linear-gradient(135deg, rgba(55, 65, 81, 0.4), rgba(75, 85, 99, 0.3))',
-      backdropFilter: 'blur(10px)',
-      border: '1px solid rgba(107, 114, 128, 0.5)',
-      borderRadius: '12px',
-      color: '#10b981',
-      fontSize: '14px',
-      fontFamily: 'SF Mono, Monaco, Consolas, monospace',
-      lineHeight: '1.5',
-      overflow: 'auto',
-      position: 'relative',
-      boxSizing: 'border-box'
-    },
-    placeholder: {
-      color: '#6b7280',
-      fontStyle: 'italic'
-    },
-    copyButton: {
-      position: 'absolute',
-      top: '12px',
-      right: '12px',
-      padding: '8px',
-      background: 'rgba(75, 85, 99, 0.8)',
-      color: '#d1d5db',
-      border: '1px solid rgba(107, 114, 128, 0.5)',
-      borderRadius: '8px',
-      cursor: 'pointer',
-      transition: 'all 0.2s ease',
-      backdropFilter: 'blur(5px)'
-    },
-    copyButtonHover: {
-      background: 'rgba(107, 114, 128, 0.8)',
-      color: '#ffffff',
-      borderColor: 'rgba(156, 163, 175, 0.5)'
-    },
-    stats: {
-      fontSize: '12px',
-      color: '#6b7280',
-      background: 'rgba(55, 65, 81, 0.3)',
-      padding: '8px 12px',
-      borderRadius: '8px'
-    },
-    processingOverlay: {
-      position: 'absolute',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      background: 'rgba(55, 65, 81, 0.2)',
-      backdropFilter: 'blur(4px)',
-      borderRadius: '12px',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center'
-    },
-    processingContent: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: '8px',
-      color: '#60a5fa'
-    },
-    spinner: {
-      width: '16px',
-      height: '16px',
-      border: '2px solid rgba(96, 165, 250, 0.3)',
-      borderTop: '2px solid #60a5fa',
-      borderRadius: '50%',
-      animation: 'spin 1s linear infinite'
-    },
-    successIndicator: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: '4px',
-      color: '#10b981',
-      animation: 'fadeIn 0.3s ease-out'
-    },
-    statusBadge: {
-      marginTop: '32px',
-      textAlign: 'center'
-    },
-    statusBadgeContent: {
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: '8px',
-      padding: '8px 16px',
-      background: 'rgba(16, 185, 129, 0.1)',
-      border: '1px solid rgba(16, 185, 129, 0.2)',
-      borderRadius: '20px',
-      color: '#10b981',
-      fontSize: '14px',
-      backdropFilter: 'blur(10px)'
-    },
-    pulseDot: {
-      width: '8px',
-      height: '8px',
-      background: '#10b981',
-      borderRadius: '50%',
-      animation: 'pulse 2s infinite'
-    },
-    footer: {
-      marginTop: '48px',
-      textAlign: 'center',
-      color: '#6b7280',
-      fontSize: '14px'
-    }
-  };
-
-  return (
-    <div style={styles.container}>
-      <div style={styles.main}>
-        {/* Header */}
-        <div style={styles.header}>
-          <div style={styles.titleContainer}>
-            <div style={styles.iconBox}>
-              <Sparkles size={24} color="#60a5fa" />
-            </div>
-            <h1 style={styles.title}>Space Remover</h1>
-          </div>
-          <p style={styles.subtitle}>
-            Instantly remove all spaces from any text.{' '}
-            <span style={styles.keyboardShortcut}>
-              <Command size={12} />V
-            </span>
-            anywhere or paste below.
-          </p>
-        </div>
-
-        {/* Main Interface */}
-        <div style={styles.grid}>
-          {/* Input Section */}
-          <div style={styles.section}>
-            <div style={styles.sectionHeader}>
-              <div style={styles.sectionTitle}>
-                <div style={{...styles.statusDot, ...styles.redDot}}></div>
-                <h2 style={styles.sectionLabel}>Original Text</h2>
-              </div>
-            </div>
-            
-            <div style={styles.textAreaContainer}>
-              <textarea
-                ref={textAreaRef}
-                value={originalText}
-                onChange={handleTextAreaChange}
-                onPaste={handleTextAreaPaste}
-                placeholder="Paste your text here or use ⌘V anywhere..."
-                style={styles.textArea}
-                onFocus={(e) => {
-                  e.target.style.borderColor = 'rgba(59, 130, 246, 0.5)';
-                  e.target.style.boxShadow = '0 0 0 3px rgba(59, 130, 246, 0.1)';
-                }}
-                onBlur={(e) => {
-                  e.target.style.borderColor = 'rgba(75, 85, 99, 0.5)';
-                  e.target.style.boxShadow = 'none';
-                }}
-              />
-              
-              {isProcessing && (
-                <div style={styles.processingOverlay}>
-                  <div style={styles.processingContent}>
-                    <div style={styles.spinner}></div>
-                    <span style={{fontSize: '14px', fontWeight: '500'}}>Processing...</span>
-                  </div>
-                </div>
-              )}
-            </div>
-            
-            {originalText && (
-              <div style={styles.stats}>
-                Characters: {originalText.length} | Spaces: {originalText.length - originalText.replace(/\s/g, '').length}
-              </div>
-            )}
-          </div>
-
-          {/* Output Section */}
-          <div style={styles.section}>
-            <div style={styles.sectionHeader}>
-              <div style={styles.sectionTitle}>
-                <div style={{...styles.statusDot, ...styles.greenDot}}></div>
-                <h2 style={styles.sectionLabel}>Processed Text</h2>
-              </div>
-              
-              {showSuccess && (
-                <div style={styles.successIndicator}>
-                  <Check size={16} />
-                  <span style={{fontSize: '14px', fontWeight: '500'}}>Copied!</span>
-                </div>
-              )}
-            </div>
-            
-            <div style={{position: 'relative'}}>
-              <div style={styles.outputArea}>
-                {processedText ? (
-                  <span>{processedText}</span>
-                ) : (
-                  <span style={styles.placeholder}>Your processed text will appear here...</span>
-                )}
-              </div>
-              
-              {processedText && (
-                <button
-                  onClick={copyToClipboard}
-                  style={styles.copyButton}
-                  onMouseEnter={(e) => {
-                    e.target.style.background = 'rgba(107, 114, 128, 0.8)';
-                    e.target.style.color = '#ffffff';
-                    e.target.style.borderColor = 'rgba(156, 163, 175, 0.5)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.target.style.background = 'rgba(75, 85, 99, 0.8)';
-                    e.target.style.color = '#d1d5db';
-                    e.target.style.borderColor = 'rgba(107, 114, 128, 0.5)';
-                  }}
-                  title="Copy to clipboard"
-                >
-                  <Copy size={16} />
-                </button>
-              )}
-            </div>
-            
-            {processedText && (
-              <div style={styles.stats}>
-                Characters: {processedText.length} | Reduction: {originalText.length - processedText.length} chars
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Status Indicator */}
-        {processedText && (
-          <div style={styles.statusBadge}>
-            <div style={styles.statusBadgeContent}>
-              <div style={styles.pulseDot}></div>
-              Automatically copied to clipboard
-            </div>
-          </div>
-        )}
-        
-        {/* Footer tip */}
-        <div style={styles.footer}>
-          <p>✨ Pro tip: The copy button is optional - text is automatically copied to your clipboard!</p>
-        </div>
-      </div>
-
-      <style>{`
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            color: #ffffff;
         }
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(-10px); }
-          to { opacity: 1; transform: translateY(0); }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
         }
-        @keyframes pulse {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.5; }
+
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
         }
+
+        .title-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .icon-box {
+            padding: 12px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(147, 51, 234, 0.15));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .title {
+            font-size: 36px;
+            font-weight: 600;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: #9ca3af;
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .keyboard-shortcut {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin: 0 4px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: rgba(55, 65, 81, 0.5);
+            color: #d1d5db;
+            font-size: 14px;
+            font-family: 'SF Mono', Monaco, Consolas, monospace;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+
         @media (max-width: 768px) {
-          .grid { grid-template-columns: 1fr !important; }
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
         }
-      `}</style>
-    </div>
-  );
-};
 
-export default SpaceRemoverTool;
+        .section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .red-dot {
+            background-color: #ef4444;
+        }
+
+        .green-dot {
+            background-color: #10b981;
+        }
+
+        .section-label {
+            color: #d1d5db;
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .textarea-container {
+            position: relative;
+        }
+
+        .text-area {
+            width: 100%;
+            height: 200px;
+            padding: 16px;
+            background: rgba(55, 65, 81, 0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(75, 85, 99, 0.5);
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 14px;
+            font-family: 'SF Mono', Monaco, Consolas, monospace;
+            line-height: 1.5;
+            resize: none;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .text-area:focus {
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .text-area::placeholder {
+            color: #6b7280;
+        }
+
+        .output-area {
+            width: 100%;
+            height: 200px;
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(55, 65, 81, 0.4), rgba(75, 85, 99, 0.3));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(107, 114, 128, 0.5);
+            border-radius: 12px;
+            color: #10b981;
+            font-size: 14px;
+            font-family: 'SF Mono', Monaco, Consolas, monospace;
+            line-height: 1.5;
+            overflow: auto;
+            position: relative;
+            min-height: 200px;
+        }
+
+        .placeholder-text {
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        .copy-button {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 8px;
+            background: rgba(75, 85, 99, 0.8);
+            color: #d1d5db;
+            border: 1px solid rgba(107, 114, 128, 0.5);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .copy-button:hover {
+            background: rgba(107, 114, 128, 0.8);
+            color: #ffffff;
+            border-color: rgba(156, 163, 175, 0.5);
+        }
+
+        .stats {
+            font-size: 12px;
+            color: #6b7280;
+            background: rgba(55, 65, 81, 0.3);
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .processing-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(55, 65, 81, 0.2);
+            backdrop-filter: blur(4px);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .processing-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #60a5fa;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(96, 165, 250, 0.3);
+            border-top: 2px solid #60a5fa;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .success-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: #10b981;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .status-badge {
+            text-align: center;
+            margin-top: 32px;
+        }
+
+        .status-badge-content {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 20px;
+            color: #10b981;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .footer {
+            margin-top: 48px;
+            text-align: center;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="title-container">
+                <div class="icon-box">
+                    <i data-feather="zap" style="width: 24px; height: 24px; color: #60a5fa;"></i>
+                </div>
+                <h1 class="title">Space Remover</h1>
+            </div>
+            <p class="subtitle">
+                Instantly remove all spaces from any text.
+                <span class="keyboard-shortcut">
+                    <i data-feather="command" style="width: 12px; height: 12px;"></i>V
+                </span>
+                anywhere or paste below.
+            </p>
+        </div>
+
+        <!-- Main Interface -->
+        <div class="main-grid">
+            <!-- Input Section -->
+            <div class="section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <div class="status-dot red-dot"></div>
+                        <h2 class="section-label">Original Text</h2>
+                    </div>
+                </div>
+                
+                <div class="textarea-container">
+                    <textarea
+                        id="originalText"
+                        class="text-area"
+                        placeholder="Paste your text here or use ⌘V anywhere..."
+                    ></textarea>
+                    
+                    <div id="processingOverlay" class="processing-overlay hidden">
+                        <div class="processing-content">
+                            <div class="spinner"></div>
+                            <span style="font-size: 14px; font-weight: 500;">Processing...</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="originalStats" class="stats hidden">
+                    Characters: <span id="originalLength">0</span> | Spaces: <span id="spaceCount">0</span>
+                </div>
+            </div>
+
+            <!-- Output Section -->
+            <div class="section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <div class="status-dot green-dot"></div>
+                        <h2 class="section-label">Processed Text</h2>
+                    </div>
+                    
+                    <div id="successIndicator" class="success-indicator hidden">
+                        <i data-feather="check" style="width: 16px; height: 16px;"></i>
+                        <span style="font-size: 14px; font-weight: 500;">Copied!</span>
+                    </div>
+                </div>
+                
+                <div style="position: relative;">
+                    <div id="outputArea" class="output-area">
+                        <span class="placeholder-text">Your processed text will appear here...</span>
+                    </div>
+                    
+                    <button id="copyButton" class="copy-button hidden" title="Copy to clipboard">
+                        <i data-feather="copy" style="width: 16px; height: 16px;"></i>
+                    </button>
+                </div>
+                
+                <div id="processedStats" class="stats hidden">
+                    Characters: <span id="processedLength">0</span> | Reduction: <span id="reduction">0</span> chars
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Indicator -->
+        <div id="statusBadge" class="status-badge hidden">
+            <div class="status-badge-content">
+                <div class="pulse-dot"></div>
+                Automatically copied to clipboard
+            </div>
+        </div>
+        
+        <!-- Footer tip -->
+        <div class="footer">
+            <p>✨ Pro tip: The copy button is optional - text is automatically copied to your clipboard!</p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize variables
+        let originalText = '';
+        let processedText = '';
+
+        // Wait for DOM to load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Feather icons
+            feather.replace();
+
+            // Get DOM elements
+            const originalTextArea = document.getElementById('originalText');
+            const outputArea = document.getElementById('outputArea');
+            const processingOverlay = document.getElementById('processingOverlay');
+            const successIndicator = document.getElementById('successIndicator');
+            const copyButton = document.getElementById('copyButton');
+            const statusBadge = document.getElementById('statusBadge');
+            const originalStats = document.getElementById('originalStats');
+            const processedStats = document.getElementById('processedStats');
+
+            // Remove all whitespace function
+            function removeAllSpaces(text) {
+                return text.replace(/\s/g, '');
+            }
+
+            // Update stats
+            function updateStats(original, processed) {
+                document.getElementById('originalLength').textContent = original.length;
+                document.getElementById('spaceCount').textContent = original.length - original.replace(/\s/g, '').length;
+                document.getElementById('processedLength').textContent = processed.length;
+                document.getElementById('reduction').textContent = original.length - processed.length;
+            }
+
+            // Show success feedback
+            function showSuccess() {
+                successIndicator.classList.remove('hidden');
+                statusBadge.classList.remove('hidden');
+                setTimeout(function() {
+                    successIndicator.classList.add('hidden');
+                }, 2000);
+            }
+
+            // Process and copy text
+            async function processAndCopy(text) {
+                if (!text.trim()) return;
+                
+                // Show processing
+                processingOverlay.classList.remove('hidden');
+                originalText = text;
+                originalTextArea.value = text;
+                
+                // Small delay for smooth animation
+                setTimeout(async function() {
+                    processedText = removeAllSpaces(text);
+                    
+                    // Update output
+                    outputArea.innerHTML = '<span style="color: #10b981;">' + processedText + '</span>';
+                    
+                    // Show copy button and stats
+                    copyButton.classList.remove('hidden');
+                    originalStats.classList.remove('hidden');
+                    processedStats.classList.remove('hidden');
+                    
+                    // Update stats
+                    updateStats(originalText, processedText);
+                    
+                    // Copy to clipboard
+                    try {
+                        await navigator.clipboard.writeText(processedText);
+                        showSuccess();
+                    } catch (err) {
+                        console.log('Clipboard access failed, but text is processed');
+                    }
+                    
+                    // Hide processing
+                    processingOverlay.classList.add('hidden');
+                }, 150);
+            }
+
+            // Handle textarea input
+            originalTextArea.addEventListener('input', function(e) {
+                const text = e.target.value;
+                if (text.trim()) {
+                    processAndCopy(text);
+                } else {
+                    // Clear everything
+                    outputArea.innerHTML = '<span class="placeholder-text">Your processed text will appear here...</span>';
+                    copyButton.classList.add('hidden');
+                    originalStats.classList.add('hidden');
+                    processedStats.classList.add('hidden');
+                    statusBadge.classList.add('hidden');
+                    originalText = '';
+                    processedText = '';
+                }
+            });
+
+            // Handle paste in textarea
+            originalTextArea.addEventListener('paste', function(e) {
+                setTimeout(function() {
+                    const text = e.target.value;
+                    if (text !== originalText) {
+                        processAndCopy(text);
+                    }
+                }, 50);
+            });
+
+            // Global paste detection
+            document.addEventListener('keydown', function(e) {
+                if ((e.metaKey || e.ctrlKey) && e.key === 'v') {
+                    // Only handle if not focused on textarea
+                    if (document.activeElement !== originalTextArea) {
+                        setTimeout(async function() {
+                            try {
+                                const text = await navigator.clipboard.readText();
+                                if (text && text !== originalText) {
+                                    processAndCopy(text);
+                                }
+                            } catch (err) {
+                                // Clipboard access failed
+                                console.log('Global paste detection failed');
+                            }
+                        }, 50);
+                    }
+                }
+            });
+
+            // Copy button click
+            copyButton.addEventListener('click', async function() {
+                if (processedText) {
+                    try {
+                        await navigator.clipboard.writeText(processedText);
+                        showSuccess();
+                    } catch (err) {
+                        console.log('Clipboard copy failed');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
