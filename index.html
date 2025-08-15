@@ -9,7 +9,6 @@ const SpaceRemoverTool = () => {
   const textAreaRef = useRef(null);
 
   const removeAllSpaces = (text) => {
-    // Remove all whitespace characters: spaces, tabs, line breaks, etc.
     return text.replace(/\s/g, '');
   };
 
@@ -19,12 +18,10 @@ const SpaceRemoverTool = () => {
     setIsProcessing(true);
     setOriginalText(text);
     
-    // Small delay for smooth animation
     setTimeout(async () => {
       const processed = removeAllSpaces(text);
       setProcessedText(processed);
       
-      // Copy to clipboard
       try {
         await navigator.clipboard.writeText(processed);
         setShowSuccess(true);
@@ -56,10 +53,8 @@ const SpaceRemoverTool = () => {
     }
   };
 
-  // Global paste detection
   useEffect(() => {
     const handleGlobalPaste = async (e) => {
-      // Only handle if not focused on text area
       if (document.activeElement !== textAreaRef.current) {
         try {
           const text = await navigator.clipboard.readText();
@@ -94,103 +89,353 @@ const SpaceRemoverTool = () => {
     }
   };
 
+  const styles = {
+    container: {
+      minHeight: '100vh',
+      background: 'linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: '24px',
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+    },
+    main: {
+      width: '100%',
+      maxWidth: '1000px'
+    },
+    header: {
+      textAlign: 'center',
+      marginBottom: '48px'
+    },
+    titleContainer: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '16px',
+      marginBottom: '24px'
+    },
+    iconBox: {
+      padding: '12px',
+      borderRadius: '12px',
+      background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(147, 51, 234, 0.15))',
+      backdropFilter: 'blur(10px)',
+      border: '1px solid rgba(255, 255, 255, 0.1)',
+      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)'
+    },
+    title: {
+      fontSize: '36px',
+      fontWeight: '600',
+      color: '#ffffff',
+      margin: 0,
+      letterSpacing: '-0.02em'
+    },
+    subtitle: {
+      color: '#9ca3af',
+      fontSize: '18px',
+      maxWidth: '600px',
+      margin: '0 auto',
+      lineHeight: '1.6'
+    },
+    keyboardShortcut: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '4px',
+      margin: '0 4px',
+      padding: '2px 8px',
+      borderRadius: '6px',
+      background: 'rgba(55, 65, 81, 0.5)',
+      color: '#d1d5db',
+      fontSize: '14px',
+      fontFamily: 'SF Mono, Monaco, Consolas, monospace'
+    },
+    grid: {
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr',
+      gap: '32px',
+      '@media (max-width: 768px)': {
+        gridTemplateColumns: '1fr'
+      }
+    },
+    section: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '16px'
+    },
+    sectionHeader: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: '12px'
+    },
+    sectionTitle: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '8px'
+    },
+    statusDot: {
+      width: '8px',
+      height: '8px',
+      borderRadius: '50%'
+    },
+    redDot: {
+      backgroundColor: '#ef4444'
+    },
+    greenDot: {
+      backgroundColor: '#10b981'
+    },
+    sectionLabel: {
+      color: '#d1d5db',
+      fontWeight: '500',
+      margin: 0
+    },
+    textAreaContainer: {
+      position: 'relative'
+    },
+    textArea: {
+      width: '100%',
+      height: '200px',
+      padding: '16px',
+      background: 'rgba(55, 65, 81, 0.4)',
+      backdropFilter: 'blur(10px)',
+      border: '1px solid rgba(75, 85, 99, 0.5)',
+      borderRadius: '12px',
+      color: '#ffffff',
+      fontSize: '14px',
+      fontFamily: 'SF Mono, Monaco, Consolas, monospace',
+      lineHeight: '1.5',
+      resize: 'none',
+      outline: 'none',
+      transition: 'all 0.2s ease',
+      boxSizing: 'border-box'
+    },
+    textAreaFocus: {
+      borderColor: 'rgba(59, 130, 246, 0.5)',
+      boxShadow: '0 0 0 3px rgba(59, 130, 246, 0.1)'
+    },
+    outputArea: {
+      width: '100%',
+      height: '200px',
+      padding: '16px',
+      background: 'linear-gradient(135deg, rgba(55, 65, 81, 0.4), rgba(75, 85, 99, 0.3))',
+      backdropFilter: 'blur(10px)',
+      border: '1px solid rgba(107, 114, 128, 0.5)',
+      borderRadius: '12px',
+      color: '#10b981',
+      fontSize: '14px',
+      fontFamily: 'SF Mono, Monaco, Consolas, monospace',
+      lineHeight: '1.5',
+      overflow: 'auto',
+      position: 'relative',
+      boxSizing: 'border-box'
+    },
+    placeholder: {
+      color: '#6b7280',
+      fontStyle: 'italic'
+    },
+    copyButton: {
+      position: 'absolute',
+      top: '12px',
+      right: '12px',
+      padding: '8px',
+      background: 'rgba(75, 85, 99, 0.8)',
+      color: '#d1d5db',
+      border: '1px solid rgba(107, 114, 128, 0.5)',
+      borderRadius: '8px',
+      cursor: 'pointer',
+      transition: 'all 0.2s ease',
+      backdropFilter: 'blur(5px)'
+    },
+    copyButtonHover: {
+      background: 'rgba(107, 114, 128, 0.8)',
+      color: '#ffffff',
+      borderColor: 'rgba(156, 163, 175, 0.5)'
+    },
+    stats: {
+      fontSize: '12px',
+      color: '#6b7280',
+      background: 'rgba(55, 65, 81, 0.3)',
+      padding: '8px 12px',
+      borderRadius: '8px'
+    },
+    processingOverlay: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      background: 'rgba(55, 65, 81, 0.2)',
+      backdropFilter: 'blur(4px)',
+      borderRadius: '12px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    },
+    processingContent: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '8px',
+      color: '#60a5fa'
+    },
+    spinner: {
+      width: '16px',
+      height: '16px',
+      border: '2px solid rgba(96, 165, 250, 0.3)',
+      borderTop: '2px solid #60a5fa',
+      borderRadius: '50%',
+      animation: 'spin 1s linear infinite'
+    },
+    successIndicator: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '4px',
+      color: '#10b981',
+      animation: 'fadeIn 0.3s ease-out'
+    },
+    statusBadge: {
+      marginTop: '32px',
+      textAlign: 'center'
+    },
+    statusBadgeContent: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '8px',
+      padding: '8px 16px',
+      background: 'rgba(16, 185, 129, 0.1)',
+      border: '1px solid rgba(16, 185, 129, 0.2)',
+      borderRadius: '20px',
+      color: '#10b981',
+      fontSize: '14px',
+      backdropFilter: 'blur(10px)'
+    },
+    pulseDot: {
+      width: '8px',
+      height: '8px',
+      background: '#10b981',
+      borderRadius: '50%',
+      animation: 'pulse 2s infinite'
+    },
+    footer: {
+      marginTop: '48px',
+      textAlign: 'center',
+      color: '#6b7280',
+      fontSize: '14px'
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gray-900 flex items-center justify-center p-6">
-      <div className="w-full max-w-4xl">
+    <div style={styles.container}>
+      <div style={styles.main}>
         {/* Header */}
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="p-3 rounded-xl bg-gradient-to-br from-blue-500/20 to-purple-500/20 backdrop-blur-sm border border-white/10">
-              <Sparkles className="w-6 h-6 text-blue-400" />
+        <div style={styles.header}>
+          <div style={styles.titleContainer}>
+            <div style={styles.iconBox}>
+              <Sparkles size={24} color="#60a5fa" />
             </div>
-            <h1 className="text-3xl font-semibold text-white tracking-tight">
-              Space Remover
-            </h1>
+            <h1 style={styles.title}>Space Remover</h1>
           </div>
-          <p className="text-gray-400 text-lg max-w-2xl mx-auto leading-relaxed">
-            Instantly remove all spaces from any text. 
-            <span className="inline-flex items-center gap-1 mx-1 px-2 py-0.5 rounded-md bg-gray-800/50 text-gray-300 text-sm font-mono">
-              <Command className="w-3 h-3" />V
+          <p style={styles.subtitle}>
+            Instantly remove all spaces from any text.{' '}
+            <span style={styles.keyboardShortcut}>
+              <Command size={12} />V
             </span>
             anywhere or paste below.
           </p>
         </div>
 
         {/* Main Interface */}
-        <div className="grid md:grid-cols-2 gap-6">
+        <div style={styles.grid}>
           {/* Input Section */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 mb-3">
-              <div className="w-2 h-2 rounded-full bg-red-500"></div>
-              <h2 className="text-gray-300 font-medium">Original Text</h2>
+          <div style={styles.section}>
+            <div style={styles.sectionHeader}>
+              <div style={styles.sectionTitle}>
+                <div style={{...styles.statusDot, ...styles.redDot}}></div>
+                <h2 style={styles.sectionLabel}>Original Text</h2>
+              </div>
             </div>
             
-            <div className="relative">
+            <div style={styles.textAreaContainer}>
               <textarea
                 ref={textAreaRef}
                 value={originalText}
                 onChange={handleTextAreaChange}
                 onPaste={handleTextAreaPaste}
                 placeholder="Paste your text here or use ⌘V anywhere..."
-                className="w-full h-48 p-4 bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl text-white placeholder-gray-500 resize-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all duration-200 font-mono text-sm leading-relaxed"
-                style={{ fontFamily: 'SF Mono, Monaco, Consolas, monospace' }}
+                style={styles.textArea}
+                onFocus={(e) => {
+                  e.target.style.borderColor = 'rgba(59, 130, 246, 0.5)';
+                  e.target.style.boxShadow = '0 0 0 3px rgba(59, 130, 246, 0.1)';
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = 'rgba(75, 85, 99, 0.5)';
+                  e.target.style.boxShadow = 'none';
+                }}
               />
               
               {isProcessing && (
-                <div className="absolute inset-0 bg-gray-800/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                  <div className="flex items-center gap-2 text-blue-400">
-                    <div className="w-4 h-4 border-2 border-blue-400/30 border-t-blue-400 rounded-full animate-spin"></div>
-                    <span className="text-sm font-medium">Processing...</span>
+                <div style={styles.processingOverlay}>
+                  <div style={styles.processingContent}>
+                    <div style={styles.spinner}></div>
+                    <span style={{fontSize: '14px', fontWeight: '500'}}>Processing...</span>
                   </div>
                 </div>
               )}
             </div>
             
             {originalText && (
-              <div className="text-xs text-gray-500 bg-gray-800/30 px-3 py-2 rounded-lg">
+              <div style={styles.stats}>
                 Characters: {originalText.length} | Spaces: {originalText.length - originalText.replace(/\s/g, '').length}
               </div>
             )}
           </div>
 
           {/* Output Section */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                <h2 className="text-gray-300 font-medium">Processed Text</h2>
+          <div style={styles.section}>
+            <div style={styles.sectionHeader}>
+              <div style={styles.sectionTitle}>
+                <div style={{...styles.statusDot, ...styles.greenDot}}></div>
+                <h2 style={styles.sectionLabel}>Processed Text</h2>
               </div>
               
               {showSuccess && (
-                <div className="flex items-center gap-1 text-green-400 animate-fade-in">
-                  <Check className="w-4 h-4" />
-                  <span className="text-sm font-medium">Copied!</span>
+                <div style={styles.successIndicator}>
+                  <Check size={16} />
+                  <span style={{fontSize: '14px', fontWeight: '500'}}>Copied!</span>
                 </div>
               )}
             </div>
             
-            <div className="relative">
-              <div className="w-full h-48 p-4 bg-gradient-to-br from-gray-800/50 to-gray-700/30 backdrop-blur-sm border border-gray-600/50 rounded-xl text-white font-mono text-sm leading-relaxed overflow-auto">
+            <div style={{position: 'relative'}}>
+              <div style={styles.outputArea}>
                 {processedText ? (
-                  <span className="text-green-400">{processedText}</span>
+                  <span>{processedText}</span>
                 ) : (
-                  <span className="text-gray-500 italic">Your processed text will appear here...</span>
+                  <span style={styles.placeholder}>Your processed text will appear here...</span>
                 )}
               </div>
               
               {processedText && (
                 <button
                   onClick={copyToClipboard}
-                  className="absolute top-3 right-3 p-2 bg-gray-700/80 hover:bg-gray-600/80 text-gray-300 hover:text-white rounded-lg transition-all duration-200 backdrop-blur-sm border border-gray-600/50 hover:border-gray-500/50"
+                  style={styles.copyButton}
+                  onMouseEnter={(e) => {
+                    e.target.style.background = 'rgba(107, 114, 128, 0.8)';
+                    e.target.style.color = '#ffffff';
+                    e.target.style.borderColor = 'rgba(156, 163, 175, 0.5)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.background = 'rgba(75, 85, 99, 0.8)';
+                    e.target.style.color = '#d1d5db';
+                    e.target.style.borderColor = 'rgba(107, 114, 128, 0.5)';
+                  }}
                   title="Copy to clipboard"
                 >
-                  <Copy className="w-4 h-4" />
+                  <Copy size={16} />
                 </button>
               )}
             </div>
             
             {processedText && (
-              <div className="text-xs text-gray-500 bg-gray-800/30 px-3 py-2 rounded-lg">
+              <div style={styles.stats}>
                 Characters: {processedText.length} | Reduction: {originalText.length - processedText.length} chars
               </div>
             )}
@@ -199,27 +444,35 @@ const SpaceRemoverTool = () => {
 
         {/* Status Indicator */}
         {processedText && (
-          <div className="mt-8 text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-500/10 border border-green-500/20 rounded-full text-green-400 text-sm backdrop-blur-sm">
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+          <div style={styles.statusBadge}>
+            <div style={styles.statusBadgeContent}>
+              <div style={styles.pulseDot}></div>
               Automatically copied to clipboard
             </div>
           </div>
         )}
         
         {/* Footer tip */}
-        <div className="mt-12 text-center text-gray-500 text-sm">
+        <div style={styles.footer}>
           <p>✨ Pro tip: The copy button is optional - text is automatically copied to your clipboard!</p>
         </div>
       </div>
 
-      <style jsx>{`
-        @keyframes fade-in {
+      <style>{`
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @keyframes fadeIn {
           from { opacity: 0; transform: translateY(-10px); }
           to { opacity: 1; transform: translateY(0); }
         }
-        .animate-fade-in {
-          animation: fade-in 0.3s ease-out;
+        @keyframes pulse {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.5; }
+        }
+        @media (max-width: 768px) {
+          .grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
     </div>
